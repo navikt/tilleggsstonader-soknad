@@ -57,10 +57,9 @@ export const HovedytelseInnhold: React.FC<{ tilstand: HovedytelseTilstand }> = (
     const oppdaterSkalTaStillingTilOpphold = (ytelse: EnumFlereValgFelt<Ytelse>) => {
         if (!skalTaStillingTilOppholdINorge(ytelse)) {
             settArbeidOgOpphold(defaultArbeidOgOpphold);
-            settValideringsfeil({});
-        } else {
-            settValideringsfeil((prevState) => ({ ...prevState, ytelse: undefined }));
         }
+
+        settValideringsfeil((prevState) => ({ ...prevState, ytelse: undefined }));
     };
 
     const skalViseVarselOmRegelendring =
