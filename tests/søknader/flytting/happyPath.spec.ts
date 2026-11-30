@@ -33,6 +33,12 @@ const startSøknad = async (page: Page) => {
     await page.getByRole('button', { name: 'Start søknad' }).click();
     await expect(page).toHaveURL(`${urlSøknad}/dinsituasjon`);
     await page.getByRole('checkbox', { name: 'Arbeidsavklaringspenger (AAP)' }).check();
+    await page
+        .getByRole('radiogroup', {
+            name: 'Er du registrert som arbeidssøker?',
+        })
+        .getByLabel('Nei', { exact: true })
+        .check();
     await page.getByRole('button', { name: 'Neste' }).click();
     await expect(page).toHaveURL(`${urlSøknad}/flytting`);
 };
