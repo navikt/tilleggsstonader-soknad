@@ -24,7 +24,7 @@ export const DinSituasjonOppsummering = ({
         </FormSummary.Header>
         <FormSummary.Answers>
             <HovedytelseSvar hovedytelse={hovedytelse} />
-            <OppsummeringSvar felt={arbeidssøker?.registrertSomArbeidssøker} />
+            <OppsummeringSvar felt={arbeidssøker?.erRegistrertSomArbeidssøker} />
         </FormSummary.Answers>
         <FormSummaryFooterMedEndreKnapp lenke={RouteTilPath.HOVEDYTELSE} />
     </FormSummary>

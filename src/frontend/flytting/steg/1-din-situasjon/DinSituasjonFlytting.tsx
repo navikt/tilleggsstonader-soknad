@@ -17,7 +17,7 @@ export const DinSituasjonFlytting = () => {
     const { valideringsfeil, settValideringsfeil } = useValideringsfeil();
 
     const validerArbeidssøker = (): Valideringsfeil =>
-        arbeidssøker?.registrertSomArbeidssøker
+        arbeidssøker?.erRegistrertSomArbeidssøker
             ? {}
             : {
                   [feilIdRegistrertSomArbeidssøker]: {
@@ -46,10 +46,10 @@ export const DinSituasjonFlytting = () => {
             <LocaleRadioGroup
                 id={feilIdRegistrertSomArbeidssøker}
                 tekst={arbeidssøkerTekster.radio_registrertSomArbeidssøker}
-                value={arbeidssøker?.registrertSomArbeidssøker.verdi ?? ''}
+                value={arbeidssøker?.erRegistrertSomArbeidssøker.verdi ?? ''}
                 error={valideringsfeil[feilIdRegistrertSomArbeidssøker]?.melding}
                 onChange={(registrertSomArbeidssøker) => {
-                    settArbeidssøker({ registrertSomArbeidssøker });
+                    settArbeidssøker({ erRegistrertSomArbeidssøker: registrertSomArbeidssøker });
                     settValideringsfeil((tidligere) => ({
                         ...tidligere,
                         [feilIdRegistrertSomArbeidssøker]: undefined,
