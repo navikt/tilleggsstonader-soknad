@@ -14,9 +14,11 @@ import {
 import { UnntakIkkeOffentligTransport } from './UnntakFraOffentligTransport';
 import { errorKeyHvilkeTransportmidlerBleBenyttet, errorKeyUnntakFraPrivatBil } from './validering';
 import { useSpråk } from '../../context/SpråkContext';
+import { useSøknad } from '../../context/SøknadContext';
 import { useValideringsfeil } from '../../context/ValideringsfeilContext';
 import { Reisemåte, Transportmiddel, ÅrsakKanIkkeBenytteEgenBil } from '../../typer/reisemåte';
 import { EnumFlereValgFelt } from '../../typer/skjema';
+import { Skjematype } from '../../typer/skjematyper';
 import { LocaleCheckboxGroup } from '../Teksthåndtering/LocaleCheckboxGroup';
 
 export const TransportmiddelOgUnntak: React.FC<{
@@ -27,6 +29,7 @@ export const TransportmiddelOgUnntak: React.FC<{
     unntakFraOffentligTransportTekster: UnntakFraOffentligTransportTekster;
 }> = ({ samlingId, reisemåte, settReisemåte, tekster, unntakFraOffentligTransportTekster }) => {
     const { locale } = useSpråk();
+    const { skjematype } = useSøknad();
     const { valideringsfeil, settValideringsfeil } = useValideringsfeil();
 
     const transportmidlerHuketAv = finnValgteTransportmidler(
@@ -39,34 +42,48 @@ export const TransportmiddelOgUnntak: React.FC<{
     const oppdaterHvilkeTransportmidler = (felt: EnumFlereValgFelt<Transportmiddel>) => {
         const inkluderteTransportmidler = finnValgteTransportmidler(felt);
 
-        settReisemåte((prev) => ({
-            ...prev,
-            hvilkeTransportmidlerBleBenyttet: felt,
-
-            unntakFraOffentligTransport: nullstillEllerBeholdVerdi(
+        settReisemåte((prev) => {
+            let unntakFraOffentligTransport = nullstillEllerBeholdVerdi(
                 inkluderteTransportmidler,
                 ['PRIVAT_BIL', 'DROSJE'],
                 prev?.unntakFraOffentligTransport
-            ),
+            );
+            if (unntakFraOffentligTransport && !inkluderteTransportmidler.includes('PRIVAT_BIL')) {
+                unntakFraOffentligTransport = {
+                    ...unntakFraOffentligTransport,
+                    beskrivelseAvNødvendigUtstyr: undefined,
+                };
+            }
 
-            unntakFraPrivatBil: nullstillEllerBeholdVerdi(
-                inkluderteTransportmidler,
-                ['DROSJE'],
-                prev?.unntakFraPrivatBil
-            ),
+            return {
+                ...prev,
+                hvilkeTransportmidlerBleBenyttet: felt,
 
-            offentligTransport: nullstillEllerBeholdVerdi(
-                inkluderteTransportmidler,
-                ['OFFENTLIG_TRANSPORT'],
-                prev?.offentligTransport
-            ),
-            privatBil: nullstillEllerBeholdVerdi(
-                inkluderteTransportmidler,
-                ['PRIVAT_BIL'],
-                prev?.privatBil
-            ),
-            drosje: nullstillEllerBeholdVerdi(inkluderteTransportmidler, ['DROSJE'], prev?.drosje),
-        }));
+                unntakFraOffentligTransport,
+
+                unntakFraPrivatBil: nullstillEllerBeholdVerdi(
+                    inkluderteTransportmidler,
+                    ['DROSJE'],
+                    prev?.unntakFraPrivatBil
+                ),
+
+                offentligTransport: nullstillEllerBeholdVerdi(
+                    inkluderteTransportmidler,
+                    ['OFFENTLIG_TRANSPORT'],
+                    prev?.offentligTransport
+                ),
+                privatBil: nullstillEllerBeholdVerdi(
+                    inkluderteTransportmidler,
+                    ['PRIVAT_BIL'],
+                    prev?.privatBil
+                ),
+                drosje: nullstillEllerBeholdVerdi(
+                    inkluderteTransportmidler,
+                    ['DROSJE'],
+                    prev?.drosje
+                ),
+            };
+        });
 
         // Nullstiller feil for de ulike grenene
         settValideringsfeil((prev) => ({
@@ -123,6 +140,9 @@ export const TransportmiddelOgUnntak: React.FC<{
                     unntakFraOffentligTransport={reisemåte?.unntakFraOffentligTransport}
                     settReisemåte={settReisemåte}
                     tekster={unntakFraOffentligTransportTekster}
+                    visUtstyrsbeskrivelse={
+                        skjematype === Skjematype.SØKNAD_REISE_TIL_SAMLING && privatBilHuketAv
+                    }
                 />
             )}
 

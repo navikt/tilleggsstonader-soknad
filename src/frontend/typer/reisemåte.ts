@@ -29,6 +29,7 @@ export interface DrosjeInfo {
 export interface UnntakFraOffentligTransport {
     årsaker?: EnumFlereValgFelt<ÅrsakKanIkkeBenytteOffentligTransport>;
     leveringOgHentingIBarnehage?: LeveringOgHentingIBarnehage;
+    beskrivelseAvNødvendigUtstyr?: VerdiFelt<string>;
 }
 
 export interface LeveringOgHentingIBarnehage {

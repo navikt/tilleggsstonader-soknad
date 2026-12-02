@@ -28,6 +28,9 @@ export const errorKeyUnntakFraOffentligTransportBarnehageAdresse = (reiseId: num
     `reise_${reiseId}_reisemåte_unntak_fra_offentlig_transport_barnehage_adresse`;
 export const errorKeyUnntakFraOffentligTransportBarnehagePostnummer = (reiseId: number) =>
     `reise_${reiseId}_reisemåte_unntak_fra_offentlig_transport_barnehage_postnummer`;
+export const errorKeyBeskrivelseAvNødvendigUtstyr = (reiseId: number) =>
+    `reise_${reiseId}_reisemåte_beskrivelse_av_nødvendig_utstyr`;
+export const maksLengdeUtstyrsbeskrivelse = 100;
 export const errorKeyUnntakFraPrivatBil = (reiseId: number) =>
     `reise_${reiseId}_reisemåte_unntak_fra_privat_bil`;
 
@@ -35,6 +38,7 @@ export const nullstilteUnntakFraOffentligTransport = (reiseId: number): Valideri
     [errorKeyUnntakFraOffentligTransport(reiseId)]: undefined,
     [errorKeyUnntakFraOffentligTransportBarnehageAdresse(reiseId)]: undefined,
     [errorKeyUnntakFraOffentligTransportBarnehagePostnummer(reiseId)]: undefined,
+    [errorKeyBeskrivelseAvNødvendigUtstyr(reiseId)]: undefined,
 });
 
 export const nullstilteReisemåteFeil = (reiseId: number): Valideringsfeil => ({

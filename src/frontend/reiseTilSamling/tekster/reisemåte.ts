@@ -88,6 +88,12 @@ export const reisemåteTekster: ReisemåteTekstInnhold = {
             label: { nb: 'Postnummer til barnehage' },
             feilmelding: { nb: 'Du må fylle inn postnummeret til barnehagen.' },
         },
+        beskrivelse_av_nødvendig_utstyr: {
+            label: { nb: 'Hvilket nødvendig utstyr skal du frakte?' },
+            description: { nb: 'Beskriv utstyret, ikke helsen din.' },
+            feilmelding: { nb: 'Oppgi hvilket nødvendig utstyr du skal frakte.' },
+            feilmelding_for_lang: { nb: 'Du kan skrive maks 100 tegn.' },
+        },
     },
     offentligTransport: {
         offentlig_transport_tittel: {
