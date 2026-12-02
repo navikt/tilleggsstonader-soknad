@@ -14,11 +14,9 @@ import {
 import { UnntakIkkeOffentligTransport } from './UnntakFraOffentligTransport';
 import { errorKeyHvilkeTransportmidlerBleBenyttet, errorKeyUnntakFraPrivatBil } from './validering';
 import { useSpråk } from '../../context/SpråkContext';
-import { useSøknad } from '../../context/SøknadContext';
 import { useValideringsfeil } from '../../context/ValideringsfeilContext';
 import { Reisemåte, Transportmiddel, ÅrsakKanIkkeBenytteEgenBil } from '../../typer/reisemåte';
 import { EnumFlereValgFelt } from '../../typer/skjema';
-import { Skjematype } from '../../typer/skjematyper';
 import { LocaleCheckboxGroup } from '../Teksthåndtering/LocaleCheckboxGroup';
 
 export const TransportmiddelOgUnntak: React.FC<{
@@ -29,7 +27,6 @@ export const TransportmiddelOgUnntak: React.FC<{
     unntakFraOffentligTransportTekster: UnntakFraOffentligTransportTekster;
 }> = ({ samlingId, reisemåte, settReisemåte, tekster, unntakFraOffentligTransportTekster }) => {
     const { locale } = useSpråk();
-    const { skjematype } = useSøknad();
     const { valideringsfeil, settValideringsfeil } = useValideringsfeil();
 
     const transportmidlerHuketAv = finnValgteTransportmidler(
@@ -140,9 +137,7 @@ export const TransportmiddelOgUnntak: React.FC<{
                     unntakFraOffentligTransport={reisemåte?.unntakFraOffentligTransport}
                     settReisemåte={settReisemåte}
                     tekster={unntakFraOffentligTransportTekster}
-                    visUtstyrsbeskrivelse={
-                        skjematype === Skjematype.SØKNAD_REISE_TIL_SAMLING && privatBilHuketAv
-                    }
+                    privatBilErValgt={privatBilHuketAv}
                 />
             )}
 

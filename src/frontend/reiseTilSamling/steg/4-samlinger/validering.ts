@@ -1,7 +1,5 @@
 import { AdresseFeilIder, validerAdresse } from '../../../components/AdresseVelger/validering';
 import {
-    errorKeyBeskrivelseAvNødvendigUtstyr,
-    maksLengdeUtstyrsbeskrivelse,
     nullstilteReisemåteFeil,
     validerReisemåte,
 } from '../../../components/Reisemåte/validering';
@@ -152,39 +150,6 @@ export const validerSamlingUnderRedigering = (
         ...feil,
         ...validerReisemåte(samling.reisemåte, locale, samling._id, reisemåteTekster),
     };
-
-    if (
-        samling.reisemåte?.hvilkeTransportmidlerBleBenyttet?.verdier.some(
-            (felt) => felt.verdi === 'PRIVAT_BIL'
-        ) &&
-        samling.reisemåte.unntakFraOffentligTransport?.årsaker?.verdier.some(
-            (felt) => felt.verdi === 'FRAKT_AV_NØDVENDIG_UTSTYR'
-        )
-    ) {
-        const keyBeskrivelseAvNødvendigUtstyr = errorKeyBeskrivelseAvNødvendigUtstyr(samling._id);
-        const beskrivelse =
-            samling.reisemåte.unntakFraOffentligTransport?.beskrivelseAvNødvendigUtstyr?.verdi;
-        const utstyrstekster =
-            reisemåteTekster.unntakFraOffentligTransport.beskrivelse_av_nødvendig_utstyr;
-
-        if (!beskrivelse?.trim()) {
-            feil = {
-                ...feil,
-                [keyBeskrivelseAvNødvendigUtstyr]: {
-                    id: keyBeskrivelseAvNødvendigUtstyr,
-                    melding: utstyrstekster.feilmelding[locale],
-                },
-            };
-        } else if (beskrivelse.length > maksLengdeUtstyrsbeskrivelse) {
-            feil = {
-                ...feil,
-                [keyBeskrivelseAvNødvendigUtstyr]: {
-                    id: keyBeskrivelseAvNødvendigUtstyr,
-                    melding: utstyrstekster.feilmelding_for_lang[locale],
-                },
-            };
-        }
-    }
 
     return feil;
 };

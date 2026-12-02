@@ -109,6 +109,36 @@ export const validerReisemåte = (
                 tekster.privatBil
             ),
         };
+
+        if (
+            reisemåte?.unntakFraOffentligTransport?.årsaker?.verdier.some(
+                (felt) => felt.verdi === 'FRAKT_AV_NØDVENDIG_UTSTYR'
+            )
+        ) {
+            const keyBeskrivelseAvNødvendigUtstyr = errorKeyBeskrivelseAvNødvendigUtstyr(reiseId);
+            const beskrivelse =
+                reisemåte.unntakFraOffentligTransport?.beskrivelseAvNødvendigUtstyr?.verdi;
+            const utstyrstekster =
+                tekster.unntakFraOffentligTransport.beskrivelse_av_nødvendig_utstyr;
+
+            if (!beskrivelse?.trim()) {
+                feil = {
+                    ...feil,
+                    [keyBeskrivelseAvNødvendigUtstyr]: {
+                        id: keyBeskrivelseAvNødvendigUtstyr,
+                        melding: utstyrstekster.feilmelding[locale],
+                    },
+                };
+            } else if (beskrivelse.length > maksLengdeUtstyrsbeskrivelse) {
+                feil = {
+                    ...feil,
+                    [keyBeskrivelseAvNødvendigUtstyr]: {
+                        id: keyBeskrivelseAvNødvendigUtstyr,
+                        melding: utstyrstekster.feilmelding_for_lang[locale],
+                    },
+                };
+            }
+        }
     }
 
     if (valgteTransportmidler.includes('DROSJE')) {

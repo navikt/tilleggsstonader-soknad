@@ -24,16 +24,6 @@ export const SamlingerOppsummering: React.FC<{ samlinger: Samling[] }> = ({ saml
             <FormSummary.Answers>
                 {samlinger.map((samling) => {
                     const reisemåte = samling.reisemåte;
-                    const beskrivelseAvNødvendigUtstyr =
-                        reisemåte?.unntakFraOffentligTransport?.beskrivelseAvNødvendigUtstyr;
-                    const privatBilValgt =
-                        reisemåte?.hvilkeTransportmidlerBleBenyttet?.verdier.some(
-                            ({ verdi }) => verdi === 'PRIVAT_BIL'
-                        );
-                    const nødvendigUtstyrÅrsakValgt =
-                        reisemåte?.unntakFraOffentligTransport?.årsaker?.verdier.some(
-                            ({ verdi }) => verdi === 'FRAKT_AV_NØDVENDIG_UTSTYR'
-                        );
                     const adresse = adressefelterTilVisning({
                         gateadresse: samling.adresse?.gateadresse?.verdi,
                         postnummer: samling.adresse?.postnummer?.verdi,
@@ -53,11 +43,6 @@ export const SamlingerOppsummering: React.FC<{ samlinger: Samling[] }> = ({ saml
                                 valuePostfix="km"
                             />
                             {reisemåte && <ReisemåteOppsummering reisemåte={reisemåte} />}
-                            {privatBilValgt &&
-                                nødvendigUtstyrÅrsakValgt &&
-                                beskrivelseAvNødvendigUtstyr?.verdi.trim() && (
-                                    <OppsummeringSvar felt={beskrivelseAvNødvendigUtstyr} />
-                                )}
                         </GruppertAnswer>
                     );
                 })}

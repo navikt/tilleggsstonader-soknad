@@ -28,14 +28,8 @@ export const UnntakIkkeOffentligTransport: React.FC<{
     samlingId: number;
     settReisemåte: Dispatch<SetStateAction<Reisemåte | undefined>>;
     tekster: UnntakFraOffentligTransportTekster;
-    visUtstyrsbeskrivelse?: boolean;
-}> = ({
-    unntakFraOffentligTransport,
-    samlingId,
-    settReisemåte,
-    tekster,
-    visUtstyrsbeskrivelse = false,
-}) => {
+    privatBilErValgt: boolean;
+}> = ({ unntakFraOffentligTransport, samlingId, settReisemåte, tekster, privatBilErValgt }) => {
     const { locale } = useSpråk();
     const { valideringsfeil, settValideringsfeil } = useValideringsfeil();
 
@@ -50,8 +44,7 @@ export const UnntakIkkeOffentligTransport: React.FC<{
         'LEVERING_HENTING_I_BARNEHAGE'
     );
     const utstyrErValgt =
-        visUtstyrsbeskrivelse &&
-        kanIkkeReiseOffentligBegrunnelser.includes('FRAKT_AV_NØDVENDIG_UTSTYR');
+        privatBilErValgt && kanIkkeReiseOffentligBegrunnelser.includes('FRAKT_AV_NØDVENDIG_UTSTYR');
     const utstyrFeilKey = errorKeyBeskrivelseAvNødvendigUtstyr(samlingId);
 
     const oppdaterÅrsaker = (årsaker: EnumFlereValgFelt<ÅrsakKanIkkeBenytteOffentligTransport>) => {
@@ -59,7 +52,7 @@ export const UnntakIkkeOffentligTransport: React.FC<{
             (v) => v.verdi === 'LEVERING_HENTING_I_BARNEHAGE'
         );
         const utstyrErInkludert =
-            visUtstyrsbeskrivelse &&
+            privatBilErValgt &&
             årsaker.verdier.some((v) => v.verdi === 'FRAKT_AV_NØDVENDIG_UTSTYR');
 
         settReisemåte((prev) => ({
