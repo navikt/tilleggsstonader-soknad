@@ -23,6 +23,7 @@ export const SamlingerOppsummering: React.FC<{ samlinger: Samling[] }> = ({ saml
             </FormSummary.Header>
             <FormSummary.Answers>
                 {samlinger.map((samling) => {
+                    const reisemåte = samling.reisemåte;
                     const adresse = adressefelterTilVisning({
                         gateadresse: samling.adresse?.gateadresse?.verdi,
                         postnummer: samling.adresse?.postnummer?.verdi,
@@ -41,9 +42,7 @@ export const SamlingerOppsummering: React.FC<{ samlinger: Samling[] }> = ({ saml
                                 felt={samling.antallKilometerEnVei}
                                 valuePostfix="km"
                             />
-                            {samling.reisemåte && (
-                                <ReisemåteOppsummering reisemåte={samling.reisemåte} />
-                            )}
+                            {reisemåte && <ReisemåteOppsummering reisemåte={reisemåte} />}
                         </GruppertAnswer>
                     );
                 })}

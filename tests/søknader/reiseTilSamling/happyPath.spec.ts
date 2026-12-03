@@ -9,6 +9,18 @@ import { søknadBaseUrl } from '../../utils/utils';
 import { forventIngenWcagViolations } from '../../utils/wcag';
 
 const urlSøknad = `${søknadBaseUrl}/reise-til-samling`;
+const årsakFraktAvNødvendigUtstyr =
+    'Frakt av nødvendig utstyr for å gjennomføre den arbeidsrettede aktiviteten';
+const labelBeskrivelseAvNødvendigUtstyr = 'Hvilket nødvendig utstyr skal du frakte?';
+const feilBeskrivelseAvNødvendigUtstyr = 'Oppgi hvilket nødvendig utstyr du skal frakte.';
+const feilBeskrivelseAvNødvendigUtstyrForLang = 'Du kan skrive maks 100 tegn.';
+
+const velgPrivatBilMedUtstyrsårsak = async (page: Page) => {
+    await page.getByRole('checkbox', { name: 'Offentlig transport', exact: true }).uncheck();
+    await page.getByRole('checkbox', { name: 'Privat bil', exact: true }).check();
+    await page.getByRole('radiogroup', { name: 'Benyttet du egen bil?' }).getByLabel('Ja').check();
+    await page.getByRole('checkbox', { name: årsakFraktAvNødvendigUtstyr, exact: true }).check();
+};
 
 const fjernWebpackOverlay = async (page: Page) => {
     await page.evaluate(() => {
@@ -150,6 +162,98 @@ test.describe('Lagrede samlinger', () => {
         await expect(page.getByText('Barnehageveien 2', { exact: true })).toHaveCount(0);
         await expect(page.getByText('0456', { exact: true })).toHaveCount(0);
         await expect(page.getByText('Piggdekkavgift', { exact: true })).toHaveCount(0);
+    });
+
+    test('validerer utstyrsbeskrivelsen og beholder svar på 100 tegn', async ({ page }) => {
+        await fyllUtSamling(page);
+        await expect(page.getByLabel(labelBeskrivelseAvNødvendigUtstyr)).toHaveCount(0);
+        await velgPrivatBilMedUtstyrsårsak(page);
+
+        const utstyrsbeskrivelse = page.getByLabel(labelBeskrivelseAvNødvendigUtstyr);
+        await expect(utstyrsbeskrivelse).toBeVisible();
+        await page.getByRole('button', { name: 'Lagre samling' }).click();
+        await expect(
+            page.getByRole('link', { name: feilBeskrivelseAvNødvendigUtstyr })
+        ).toBeVisible();
+        await expect(utstyrsbeskrivelse).toHaveValue('');
+
+        await utstyrsbeskrivelse.fill('   ');
+        await page.getByRole('button', { name: 'Lagre samling' }).click();
+        await expect(
+            page.getByRole('link', { name: feilBeskrivelseAvNødvendigUtstyr })
+        ).toBeVisible();
+        await expect(utstyrsbeskrivelse).toHaveValue('   ');
+
+        const beskrivelsePå100Tegn = 'a'.repeat(100);
+        await utstyrsbeskrivelse.fill(beskrivelsePå100Tegn);
+        await page.getByRole('button', { name: 'Lagre samling' }).click();
+        await expect(page.getByRole('button', { name: 'Rediger', exact: true })).toBeVisible();
+
+        await page.getByRole('button', { name: 'Rediger', exact: true }).click();
+        await expect(utstyrsbeskrivelse).toHaveValue(beskrivelsePå100Tegn);
+        const beskrivelsePå101Tegn = `${beskrivelsePå100Tegn}b`;
+        await utstyrsbeskrivelse.fill(beskrivelsePå101Tegn);
+        await page.getByRole('button', { name: 'Lagre samling' }).click();
+        await expect(
+            page.getByRole('link', { name: feilBeskrivelseAvNødvendigUtstyrForLang })
+        ).toBeVisible();
+        await expect(utstyrsbeskrivelse).toHaveValue(beskrivelsePå101Tegn);
+    });
+
+    test('nullstiller utstyrsbeskrivelse og feil når årsak eller privat bil fjernes', async ({
+        page,
+    }) => {
+        await fyllUtSamling(page);
+        await velgPrivatBilMedUtstyrsårsak(page);
+        const privatBil = page.getByRole('checkbox', { name: 'Privat bil', exact: true });
+        const årsak = page.getByRole('checkbox', {
+            name: årsakFraktAvNødvendigUtstyr,
+            exact: true,
+        });
+        const utstyrsbeskrivelse = page.getByLabel(labelBeskrivelseAvNødvendigUtstyr);
+        await page.getByRole('button', { name: 'Lagre samling' }).click();
+        await expect(
+            page.getByRole('link', { name: feilBeskrivelseAvNødvendigUtstyr })
+        ).toBeVisible();
+
+        await årsak.uncheck();
+        await expect(utstyrsbeskrivelse).toHaveCount(0);
+        await expect(
+            page.getByRole('link', { name: feilBeskrivelseAvNødvendigUtstyr })
+        ).toHaveCount(0);
+        await årsak.check();
+        await expect(utstyrsbeskrivelse).toHaveValue('');
+        await expect(
+            page.getByRole('link', { name: feilBeskrivelseAvNødvendigUtstyr })
+        ).toHaveCount(0);
+
+        await utstyrsbeskrivelse.fill('Projektor');
+        await årsak.uncheck();
+        await årsak.check();
+        await expect(utstyrsbeskrivelse).toHaveValue('');
+
+        await utstyrsbeskrivelse.fill('Måleinstrument');
+        await page.getByRole('checkbox', { name: 'Drosje', exact: true }).check();
+        await privatBil.uncheck();
+        await expect(utstyrsbeskrivelse).toHaveCount(0);
+        await privatBil.check();
+        await expect(utstyrsbeskrivelse).toHaveValue('');
+
+        await utstyrsbeskrivelse.fill('');
+        await page.getByRole('button', { name: 'Lagre samling' }).click();
+        await expect(
+            page.getByRole('link', { name: feilBeskrivelseAvNødvendigUtstyr })
+        ).toBeVisible();
+        await privatBil.uncheck();
+        await expect(utstyrsbeskrivelse).toHaveCount(0);
+        await expect(
+            page.getByRole('link', { name: feilBeskrivelseAvNødvendigUtstyr })
+        ).toHaveCount(0);
+        await privatBil.check();
+        await expect(utstyrsbeskrivelse).toHaveValue('');
+        await expect(
+            page.getByRole('link', { name: feilBeskrivelseAvNødvendigUtstyr })
+        ).toHaveCount(0);
     });
 
     test('fjerner sluttdatofeil når bare startdatoen rettes før lagring', async ({ page }) => {
@@ -356,6 +460,9 @@ test('At reise til samling viser førstesiden og går videre fra din situasjon',
     await page
         .getByLabel('Hva er totalutgiftene til offentlig transport til og fra samlingen?')
         .fill('500');
+    await velgPrivatBilMedUtstyrsårsak(page);
+    const svarOmNødvendigUtstyr = 'Måleinstrument til aktiviteten';
+    await page.getByLabel(labelBeskrivelseAvNødvendigUtstyr).fill(svarOmNødvendigUtstyr);
 
     await expect(page.getByRole('button', { name: 'Legg til samling' })).toBeEnabled();
     await page.getByRole('button', { name: 'Lagre samling' }).click();
@@ -372,6 +479,8 @@ test('At reise til samling viser førstesiden og går videre fra din situasjon',
 
     await expect(page).toHaveURL(`${urlSøknad}/oppsummering`);
     await expect(page.getByRole('heading', { name: 'Oppsummering' })).toBeVisible();
+    await expect(page.getByText(labelBeskrivelseAvNødvendigUtstyr, { exact: true })).toBeVisible();
+    await expect(page.getByText(svarOmNødvendigUtstyr, { exact: true })).toBeVisible();
 
     await forventIngenWcagViolations(page);
 });

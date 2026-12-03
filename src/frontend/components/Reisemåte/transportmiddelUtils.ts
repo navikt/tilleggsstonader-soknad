@@ -2,6 +2,7 @@ import { nullstillteDrosjefeil } from './Drosje/validering';
 import { nullstilteOffentligTransportFeil } from './OffentligTransport/validering';
 import { nullstiltePrivatBilFeil } from './PrivatBil/validering';
 import {
+    errorKeyBeskrivelseAvNødvendigUtstyr,
     errorKeyUnntakFraOffentligTransport,
     errorKeyUnntakFraPrivatBil,
     nullstilteUnntakFraOffentligTransport,
@@ -52,7 +53,9 @@ export const vurderUnntakFeilForNullstilling = (
 ): Valideringsfeil => {
     // Nullstiller ingen feil dersom drosje fortsatt er inkludert siden begge unntak skal vises
     if (inkluderteTransportmidler.includes('DROSJE')) {
-        return {};
+        return inkluderteTransportmidler.includes('PRIVAT_BIL')
+            ? {}
+            : { [errorKeyBeskrivelseAvNødvendigUtstyr(samlingId)]: undefined };
     }
 
     // Nullstiller feil for unntak fra privat bil dersom drosje ikke er inkludert, men bil er inkludert

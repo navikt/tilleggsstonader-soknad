@@ -4,9 +4,11 @@ import { InlineMessage, TextField, VStack } from '@navikt/ds-react';
 
 import { UnntakFraOffentligTransportTekster } from './tekster';
 import {
+    errorKeyBeskrivelseAvNødvendigUtstyr,
     errorKeyUnntakFraOffentligTransport,
     errorKeyUnntakFraOffentligTransportBarnehageAdresse,
     errorKeyUnntakFraOffentligTransportBarnehagePostnummer,
+    maksLengdeUtstyrsbeskrivelse,
 } from './validering';
 import { useSpråk } from '../../context/SpråkContext';
 import { useValideringsfeil } from '../../context/ValideringsfeilContext';
@@ -18,6 +20,7 @@ import {
 } from '../../typer/reisemåte';
 import { EnumFlereValgFelt } from '../../typer/skjema';
 import { LocaleCheckboxGroup } from '../Teksthåndtering/LocaleCheckboxGroup';
+import { LocaleTextarea } from '../Teksthåndtering/LocaleTextarea';
 import { LocaleTextField } from '../Teksthåndtering/LocaleTextField';
 
 export const UnntakIkkeOffentligTransport: React.FC<{
@@ -25,7 +28,8 @@ export const UnntakIkkeOffentligTransport: React.FC<{
     samlingId: number;
     settReisemåte: Dispatch<SetStateAction<Reisemåte | undefined>>;
     tekster: UnntakFraOffentligTransportTekster;
-}> = ({ unntakFraOffentligTransport, samlingId, settReisemåte, tekster }) => {
+    privatBilErValgt: boolean;
+}> = ({ unntakFraOffentligTransport, samlingId, settReisemåte, tekster, privatBilErValgt }) => {
     const { locale } = useSpråk();
     const { valideringsfeil, settValideringsfeil } = useValideringsfeil();
 
@@ -39,16 +43,25 @@ export const UnntakIkkeOffentligTransport: React.FC<{
     const leveringHentingIBarnehageValgt = kanIkkeReiseOffentligBegrunnelser.includes(
         'LEVERING_HENTING_I_BARNEHAGE'
     );
+    const utstyrErValgt =
+        privatBilErValgt && kanIkkeReiseOffentligBegrunnelser.includes('FRAKT_AV_NØDVENDIG_UTSTYR');
+    const utstyrFeilKey = errorKeyBeskrivelseAvNødvendigUtstyr(samlingId);
 
     const oppdaterÅrsaker = (årsaker: EnumFlereValgFelt<ÅrsakKanIkkeBenytteOffentligTransport>) => {
         const barnehageErInkludert = årsaker.verdier.some(
             (v) => v.verdi === 'LEVERING_HENTING_I_BARNEHAGE'
         );
+        const utstyrErInkludert =
+            privatBilErValgt &&
+            årsaker.verdier.some((v) => v.verdi === 'FRAKT_AV_NØDVENDIG_UTSTYR');
 
         settReisemåte((prev) => ({
             ...prev,
             unntakFraOffentligTransport: {
                 årsaker: årsaker,
+                beskrivelseAvNødvendigUtstyr: utstyrErInkludert
+                    ? prev?.unntakFraOffentligTransport?.beskrivelseAvNødvendigUtstyr
+                    : undefined,
                 leveringOgHentingIBarnehage: barnehageErInkludert
                     ? prev?.unntakFraOffentligTransport?.leveringOgHentingIBarnehage
                     : undefined,
@@ -59,6 +72,7 @@ export const UnntakIkkeOffentligTransport: React.FC<{
         settValideringsfeil((prev) => ({
             ...prev,
             [errorKeyUnntakFraOffentligTransport(samlingId)]: undefined,
+            [utstyrFeilKey]: utstyrErInkludert ? prev[utstyrFeilKey] : undefined,
             [errorKeyUnntakFraOffentligTransportBarnehagePostnummer(samlingId)]:
                 barnehageErInkludert
                     ? valideringsfeil[
@@ -113,6 +127,29 @@ export const UnntakIkkeOffentligTransport: React.FC<{
                     </InlineMessage>
                 )}
             </VStack>
+            {utstyrErValgt && (
+                <LocaleTextarea
+                    id={utstyrFeilKey}
+                    tekst={tekster.beskrivelse_av_nødvendig_utstyr}
+                    autoComplete="off"
+                    maxLength={maksLengdeUtstyrsbeskrivelse}
+                    value={unntakFraOffentligTransport?.beskrivelseAvNødvendigUtstyr?.verdi ?? ''}
+                    error={valideringsfeil[utstyrFeilKey]?.melding}
+                    onChange={(felt) => {
+                        settReisemåte((prev) => ({
+                            ...prev,
+                            unntakFraOffentligTransport: {
+                                ...prev?.unntakFraOffentligTransport,
+                                beskrivelseAvNødvendigUtstyr: felt,
+                            },
+                        }));
+                        settValideringsfeil((prev) => ({
+                            ...prev,
+                            [utstyrFeilKey]: undefined,
+                        }));
+                    }}
+                />
+            )}
             {leveringHentingIBarnehageValgt && (
                 <>
                     <LocaleTextField

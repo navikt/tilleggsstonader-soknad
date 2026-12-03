@@ -28,6 +28,9 @@ export const errorKeyUnntakFraOffentligTransportBarnehageAdresse = (reiseId: num
     `reise_${reiseId}_reisemåte_unntak_fra_offentlig_transport_barnehage_adresse`;
 export const errorKeyUnntakFraOffentligTransportBarnehagePostnummer = (reiseId: number) =>
     `reise_${reiseId}_reisemåte_unntak_fra_offentlig_transport_barnehage_postnummer`;
+export const errorKeyBeskrivelseAvNødvendigUtstyr = (reiseId: number) =>
+    `reise_${reiseId}_reisemåte_beskrivelse_av_nødvendig_utstyr`;
+export const maksLengdeUtstyrsbeskrivelse = 100;
 export const errorKeyUnntakFraPrivatBil = (reiseId: number) =>
     `reise_${reiseId}_reisemåte_unntak_fra_privat_bil`;
 
@@ -35,6 +38,7 @@ export const nullstilteUnntakFraOffentligTransport = (reiseId: number): Valideri
     [errorKeyUnntakFraOffentligTransport(reiseId)]: undefined,
     [errorKeyUnntakFraOffentligTransportBarnehageAdresse(reiseId)]: undefined,
     [errorKeyUnntakFraOffentligTransportBarnehagePostnummer(reiseId)]: undefined,
+    [errorKeyBeskrivelseAvNødvendigUtstyr(reiseId)]: undefined,
 });
 
 export const nullstilteReisemåteFeil = (reiseId: number): Valideringsfeil => ({
@@ -105,6 +109,36 @@ export const validerReisemåte = (
                 tekster.privatBil
             ),
         };
+
+        if (
+            reisemåte?.unntakFraOffentligTransport?.årsaker?.verdier.some(
+                (felt) => felt.verdi === 'FRAKT_AV_NØDVENDIG_UTSTYR'
+            )
+        ) {
+            const keyBeskrivelseAvNødvendigUtstyr = errorKeyBeskrivelseAvNødvendigUtstyr(reiseId);
+            const beskrivelse =
+                reisemåte.unntakFraOffentligTransport?.beskrivelseAvNødvendigUtstyr?.verdi;
+            const utstyrstekster =
+                tekster.unntakFraOffentligTransport.beskrivelse_av_nødvendig_utstyr;
+
+            if (!beskrivelse?.trim()) {
+                feil = {
+                    ...feil,
+                    [keyBeskrivelseAvNødvendigUtstyr]: {
+                        id: keyBeskrivelseAvNødvendigUtstyr,
+                        melding: utstyrstekster.feilmelding[locale],
+                    },
+                };
+            } else if (beskrivelse.length > maksLengdeUtstyrsbeskrivelse) {
+                feil = {
+                    ...feil,
+                    [keyBeskrivelseAvNødvendigUtstyr]: {
+                        id: keyBeskrivelseAvNødvendigUtstyr,
+                        melding: utstyrstekster.feilmelding_for_lang[locale],
+                    },
+                };
+            }
+        }
     }
 
     if (valgteTransportmidler.includes('DROSJE')) {

@@ -39,34 +39,48 @@ export const TransportmiddelOgUnntak: React.FC<{
     const oppdaterHvilkeTransportmidler = (felt: EnumFlereValgFelt<Transportmiddel>) => {
         const inkluderteTransportmidler = finnValgteTransportmidler(felt);
 
-        settReisemåte((prev) => ({
-            ...prev,
-            hvilkeTransportmidlerBleBenyttet: felt,
-
-            unntakFraOffentligTransport: nullstillEllerBeholdVerdi(
+        settReisemåte((prev) => {
+            let unntakFraOffentligTransport = nullstillEllerBeholdVerdi(
                 inkluderteTransportmidler,
                 ['PRIVAT_BIL', 'DROSJE'],
                 prev?.unntakFraOffentligTransport
-            ),
+            );
+            if (unntakFraOffentligTransport && !inkluderteTransportmidler.includes('PRIVAT_BIL')) {
+                unntakFraOffentligTransport = {
+                    ...unntakFraOffentligTransport,
+                    beskrivelseAvNødvendigUtstyr: undefined,
+                };
+            }
 
-            unntakFraPrivatBil: nullstillEllerBeholdVerdi(
-                inkluderteTransportmidler,
-                ['DROSJE'],
-                prev?.unntakFraPrivatBil
-            ),
+            return {
+                ...prev,
+                hvilkeTransportmidlerBleBenyttet: felt,
 
-            offentligTransport: nullstillEllerBeholdVerdi(
-                inkluderteTransportmidler,
-                ['OFFENTLIG_TRANSPORT'],
-                prev?.offentligTransport
-            ),
-            privatBil: nullstillEllerBeholdVerdi(
-                inkluderteTransportmidler,
-                ['PRIVAT_BIL'],
-                prev?.privatBil
-            ),
-            drosje: nullstillEllerBeholdVerdi(inkluderteTransportmidler, ['DROSJE'], prev?.drosje),
-        }));
+                unntakFraOffentligTransport,
+
+                unntakFraPrivatBil: nullstillEllerBeholdVerdi(
+                    inkluderteTransportmidler,
+                    ['DROSJE'],
+                    prev?.unntakFraPrivatBil
+                ),
+
+                offentligTransport: nullstillEllerBeholdVerdi(
+                    inkluderteTransportmidler,
+                    ['OFFENTLIG_TRANSPORT'],
+                    prev?.offentligTransport
+                ),
+                privatBil: nullstillEllerBeholdVerdi(
+                    inkluderteTransportmidler,
+                    ['PRIVAT_BIL'],
+                    prev?.privatBil
+                ),
+                drosje: nullstillEllerBeholdVerdi(
+                    inkluderteTransportmidler,
+                    ['DROSJE'],
+                    prev?.drosje
+                ),
+            };
+        });
 
         // Nullstiller feil for de ulike grenene
         settValideringsfeil((prev) => ({
@@ -123,6 +137,7 @@ export const TransportmiddelOgUnntak: React.FC<{
                     unntakFraOffentligTransport={reisemåte?.unntakFraOffentligTransport}
                     settReisemåte={settReisemåte}
                     tekster={unntakFraOffentligTransportTekster}
+                    privatBilErValgt={privatBilHuketAv}
                 />
             )}
 

@@ -35,6 +35,9 @@ export interface UnntakFraOffentligTransportTekster {
     info_helsemessige_årsaker_valg: TekstElement<string>;
     barnehage_adresse: InputFelt;
     barnehage_postnummer: InputFelt;
+    beskrivelse_av_nødvendig_utstyr: InputFelt & {
+        feilmelding_for_lang: TekstElement<string>;
+    };
 }
 
 export interface OffentligTransportTekster {

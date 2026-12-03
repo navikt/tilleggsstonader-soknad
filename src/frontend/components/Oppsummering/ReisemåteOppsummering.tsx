@@ -23,6 +23,13 @@ export const ReisemåteOppsummering: React.FC<{ reisemåte: Reisemåte }> = ({ r
         postnummer:
             reisemåte?.unntakFraOffentligTransport?.leveringOgHentingIBarnehage?.postnummer?.verdi,
     });
+    const beskrivelseAvNødvendigUtstyr = unntakFraOffentligTransport?.beskrivelseAvNødvendigUtstyr;
+    const privatBilValgt = hvilkeTransportmidlerBleBenyttet?.verdier.some(
+        ({ verdi }) => verdi === 'PRIVAT_BIL'
+    );
+    const nødvendigUtstyrÅrsakValgt = unntakFraOffentligTransport?.årsaker?.verdier.some(
+        ({ verdi }) => verdi === 'FRAKT_AV_NØDVENDIG_UTSTYR'
+    );
 
     return (
         <>
@@ -43,6 +50,12 @@ export const ReisemåteOppsummering: React.FC<{ reisemåte: Reisemåte }> = ({ r
                     )}
                 </FormSummary.Answer>
             )}
+
+            {privatBilValgt &&
+                nødvendigUtstyrÅrsakValgt &&
+                beskrivelseAvNødvendigUtstyr?.verdi.trim() && (
+                    <OppsummeringSvar felt={beskrivelseAvNødvendigUtstyr} />
+                )}
 
             <OppsummeringSvar felt={unntakFraPrivatBil} />
 
