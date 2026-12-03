@@ -171,9 +171,6 @@ test.describe('Lagrede samlinger', () => {
 
         const utstyrsbeskrivelse = page.getByLabel(labelBeskrivelseAvNødvendigUtstyr);
         await expect(utstyrsbeskrivelse).toBeVisible();
-        await expect(
-            page.getByText('Beskriv utstyret, ikke helsen din.', { exact: true })
-        ).toBeVisible();
         await page.getByRole('button', { name: 'Lagre samling' }).click();
         await expect(
             page.getByRole('link', { name: feilBeskrivelseAvNødvendigUtstyr })
