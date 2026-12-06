@@ -23,7 +23,7 @@
     "http-proxy-middleware": "^4.2.0",
     "jsonwebtoken": "9.0.3",
     "node-jose": "2.2.0",
-    "openid-client": "6.8.1",
+    "openid-client": "6.9.1",
     "qs": "^6.17.1",
     "react": "^19.3.0",
     "typescript": "^6.0.2",
