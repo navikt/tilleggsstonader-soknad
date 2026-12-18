@@ -51,7 +51,7 @@ spec:
         - application: familie-dokument
           namespace: teamfamilie
         - application: nav-dekoratoren
-          namespace: personbruker
+          namespace: navno
       external:
         - host: nav.no
   env:
