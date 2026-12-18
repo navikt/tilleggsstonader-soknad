@@ -1,6 +1,7 @@
 name: Bygg og deploy til dev og prod
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - 'main'
